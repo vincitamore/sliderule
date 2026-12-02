@@ -2,7 +2,7 @@
 
 Systems engineering tools, portable Triton kernels, symbolic-decoding primitives, low-memory RLVR training, and looped-MoE quantization for maximizing local LLM speed and context headroom on a single 32 GB GPU.
 
-SlideRule is the neural-systems counterpart to our companion gradient-free discrete sequence engine (`abacus`). Where `abacus` builds language models strictly from counts and discrete search, SlideRule measures and eliminates the real bottlenecks of serving, grounding, quantizing, and adapting 7B-35B local neural models inside a 32 GB VRAM envelope (RTX 5090, Radeon AI PRO R9700, RTX PRO 6000 under a 32 GB cap).
+SlideRule is the neural-systems counterpart to our companion gradient-free discrete sequence engine ([`abacus`](https://github.com/vincitamore/abacus)). Where [`abacus`](https://github.com/vincitamore/abacus) builds language models strictly from counts and discrete search, SlideRule measures and eliminates the real bottlenecks of serving, grounding, quantizing, and adapting 7B-35B local neural models inside a 32 GB VRAM envelope (RTX 5090, Radeon AI PRO R9700, RTX PRO 6000 under a 32 GB cap).
 
 Every number reported below is reproduced from saved benchmark runs under [`benchmarks/results/`](benchmarks/results/).
 

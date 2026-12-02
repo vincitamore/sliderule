@@ -103,7 +103,10 @@ class TestPublicFirewall(unittest.TestCase):
         self.assertIn("MIT", notice)
 
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("our companion gradient-free discrete sequence engine (`abacus`)", readme)
+        self.assertIn(
+            "our companion gradient-free discrete sequence engine ([`abacus`](https://github.com/vincitamore/abacus))",
+            readme,
+        )
 
         # Every saved benchmark JSON must parse cleanly as a JSON object
         bench_dir = REPO_ROOT / "benchmarks" / "results"
