@@ -1,0 +1,48 @@
+{
+  "benchmark": "blackwell_selenite_glcu_audit",
+  "target_model": "Tsotchke-Corporation/Selenite-Qwen3.8-27B-Facet",
+  "upstream_repo": "Tsotchke-Corporation/GeoRefine (dde862b, release/v1.1.1)",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "compute_capability": "sm_120",
+  "accounting": {
+    "glcu_magic": "GLC-UNI1",
+    "header_parse_ms": 0.298,
+    "on_disk_total_gb": 20.944,
+    "on_disk_bw16_gb": 16.932,
+    "on_disk_raw_lang_gb": 3.4,
+    "on_disk_vision_gb": 0.612,
+    "dense_raw_lang_vram_gb": 5.138,
+    "dense_vision_vram_gb": 0.921,
+    "unpacked_bw16_gsr64_vram_gb": 27.368,
+    "total_vram_unpacked_bw16_full_gb": 33.427,
+    "total_vram_unpacked_bw16_text_only_gb": 32.506,
+    "measured_huff_total_text_vram_gb": 17.613,
+    "measured_huff_total_full_vram_gb": 18.535,
+    "n_bw16_tensors": 400
+  },
+  "full_model_projection": {
+    "total_400_matrices_cublas_bf16_ms": 28.359,
+    "total_400_matrices_bw16_int8_ms": 9.957,
+    "total_400_matrices_bw16_huff_splitk_ms": 182.231,
+    "lm_head_bf16_ms": 1.697,
+    "upper_bound_tps_cublas_bf16": 33.3,
+    "upper_bound_tps_bw16_int8": 85.8,
+    "upper_bound_tps_bw16_huff_splitk": 5.4,
+    "prefill_m128_17408x5120_cublas_bf16_ms": 0.147,
+    "prefill_m128_17408x5120_bw16_huff_tiled_ms": 12.8761,
+    "prefill_m128_slowdown_vs_bf16_x": 87.6
+  },
+  "glc_kv_cache_16layers": [
+    {"seq_len": 8192, "mode": "K4/V4", "kv_gb": 0.151, "compression_x": 3.56, "latency_ms": 47.068, "cosine_vs_fp32": 0.9906},
+    {"seq_len": 32768, "mode": "K4/V4", "kv_gb": 0.604, "compression_x": 3.56, "latency_ms": 188.186, "cosine_vs_fp32": 0.9901},
+    {"seq_len": 65536, "mode": "K4/V4", "kv_gb": 1.208, "compression_x": 3.56, "latency_ms": 376.336, "cosine_vs_fp32": 0.9899},
+    {"seq_len": 131072, "mode": "K4/V4", "kv_gb": 2.4159, "compression_x": 3.56, "latency_ms": 1216.038, "cosine_vs_fp32": 0.9906},
+    {"seq_len": 65536, "mode": "K4/V2", "kv_gb": 0.9395, "compression_x": 4.57, "latency_ms": 376.303, "cosine_vs_fp32": 0.8076},
+    {"seq_len": 131072, "mode": "K4/V2", "kv_gb": 1.879, "compression_x": 4.57, "latency_ms": 752.575, "cosine_vs_fp32": 0.8148}
+  ],
+  "build_and_serving_audit": {
+    "cuda_build_bug": "glc-uni-runtime/cuda_hip/glc_kv_cache.cu:192,235 reference undefined GLC_UNI_ERR_INTERNAL (workaround: -DGLC_UNI_ERR_INTERNAL=-6).",
+    "glc_serve_glcu_support": false,
+    "verdict": "Unpacked int8 bw16_gsr64 overflows 32 GB (33.43 GB); Huffman bw16_huff_splitk ceilings at 5.4 tok/s; single-block-per-head K4/V4 GQA drops to <0.82 tok/s at 128K (60x slower than live vLLM Qwen3.8-27B-NVFP4 48.8 tok/s)."
+  }
+}

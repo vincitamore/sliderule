@@ -1,0 +1,86 @@
+{
+  "benchmark": "rtx5090_actgra_7b_rlvr",
+  "hardware": {
+    "device_name": "NVIDIA GeForce RTX 5090",
+    "compute_capability": "sm_120",
+    "total_vram_gib": 31.3583,
+    "torch_version": "2.9.1+cu128",
+    "cuda_version": "12.8"
+  },
+  "live_7b_gspo_full_bf16": {
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "objective": "gspo",
+    "precision": "bf16",
+    "cpu_offload": false,
+    "batch_size": 8,
+    "num_generations": 8,
+    "max_steps": 20,
+    "lr": 1e-06,
+    "dense_rank": 128,
+    "remainder_bits": 4,
+    "refit_every": 8,
+    "projected_layers": 196,
+    "projected_params": 6525288448,
+    "weight_plus_remainder_bytes_per_param": 2.5,
+    "total_bytes_per_projected_param": 2.6005,
+    "dense_fp32_adamw_baseline_bytes": 104409948160,
+    "total_persistent_bytes": 16968706048,
+    "memory_reduction_pct": 83.75,
+    "peak_allocated_gib": 20.9392,
+    "peak_reserved_gib": 28.0566,
+    "nvidia_smi_peak_gib": 26.4941,
+    "mean_step_wall_s": 7.847,
+    "total_wall_s": 289.41,
+    "all_layers_nonzero_bf16_ulp_flips": true
+  },
+  "live_gradient_retention": {
+    "layers_measured": 6,
+    "mean_actgra_grad_retention": 0.724826,
+    "mean_random_grad_retention": 0.021212,
+    "mean_grad_retention_lift_vs_random": 59.974
+  },
+  "baseline_oom_contrast": [
+    {
+      "optimizer": "adamw8bit",
+      "batch_size": 8,
+      "seq_len": 384,
+      "gradient_checkpointing": true,
+      "cpu_offload": false,
+      "status": "OOM",
+      "oom_stage": "forward",
+      "peak_allocated_gib_at_oom": 30.6895
+    },
+    {
+      "optimizer": "adamw8bit",
+      "batch_size": 1,
+      "seq_len": 256,
+      "gradient_checkpointing": true,
+      "cpu_offload": false,
+      "status": "OOM",
+      "oom_stage": "step",
+      "peak_allocated_gib_at_oom": 30.5447
+    },
+    {
+      "optimizer": "adamw_torch",
+      "batch_size": 1,
+      "seq_len": 256,
+      "gradient_checkpointing": true,
+      "cpu_offload": false,
+      "status": "OOM",
+      "oom_stage": "step",
+      "peak_allocated_gib_at_oom": 29.521
+    }
+  ],
+  "moe_128_expert_cuda_smoke": {
+    "architecture": "128-expert MoE block (d_model=2048, d_ff=768, shared_ff=2048)",
+    "total_params": 627318784,
+    "dense_rank": 128,
+    "expert_rank": 32,
+    "remainder_bits": 4,
+    "memory_reduction_pct": 83.58,
+    "peak_allocated_gib": 1.6849,
+    "max_basis_orthonormality_err": 0.000726,
+    "cold_expert_bit_identical": true,
+    "mean_step_time_s": 0.3378
+  }
+}

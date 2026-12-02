@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sliderule"
+version = "0.1.0"
+description = "Single-GPU (32 GB) LLM inference optimization, portable Triton symbolic-residual kernels, symbolic-accelerated decoding, ActGRA training, and looped-MoE quantization."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+    { name = "SlideRule Contributors" },
+]
+keywords = [
+    "llm",
+    "inference",
+    "vllm",
+    "sglang",
+    "llama-cpp",
+    "triton",
+    "speculative-decoding",
+    "actgra",
+    "quantization",
+    "moe",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+torch = [
+    "torch>=2.4",
+]
+triton = [
+    "torch>=2.4",
+    "triton>=3.0",
+]
+dev = [
+    "torch>=2.4",
+]
+
+[project.urls]
+Homepage = "https://github.com/vincitamore/sliderule"
+Repository = "https://github.com/vincitamore/sliderule"
+
+[project.scripts]
+sliderule-bench = "sliderule.bench.engines:main"
+sliderule-triton-bench = "sliderule.kernels.triton_symbolic_residual:main"
+sliderule-quant = "sliderule.quant.looped_sensitivity:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sliderule*"]

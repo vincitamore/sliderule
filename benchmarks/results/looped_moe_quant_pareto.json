@@ -1,0 +1,77 @@
+{
+  "benchmark": "looped_moe_quant_pareto",
+  "model": "Inkling-2-Mini (24-layer 3-pass looped MoE, 26.07B params)",
+  "baseline": "looped-3.2bpw-scale",
+  "pareto_3d_names": [
+    "looped-3.8bpw-tuned",
+    "looped-3.2bpw-scale",
+    "looped-2.6bpw-init"
+  ],
+  "entries": [
+    {
+      "name": "looped-3.8bpw-tuned",
+      "size_gb": 12.302,
+      "bpw": 3.775,
+      "kv_headroom_32gb_gb": 19.2,
+      "mean_ood_kl": 0.14581,
+      "top1_pct": 88.67,
+      "decode_tps": 76.35,
+      "prompt_tps": 2352.95,
+      "delta_kl_vs_3.2_scale_pct": -29.24,
+      "delta_kl_vs_3.2_pv_pct": -30.3,
+      "delta_tps_vs_3.2_scale": -0.33,
+      "pareto_3d": true,
+      "top_formats": [
+        {"format": "IQ4_NL", "pct": 31.1},
+        {"format": "IQ3_S", "pct": 23.8},
+        {"format": "IQ3_XXS", "pct": 21.3},
+        {"format": "IQ4_XS", "pct": 15.8}
+      ]
+    },
+    {
+      "name": "looped-3.2bpw-scale",
+      "size_gb": 10.346,
+      "bpw": 3.175,
+      "kv_headroom_32gb_gb": 21.15,
+      "mean_ood_kl": 0.20605,
+      "top1_pct": 86.19,
+      "decode_tps": 76.68,
+      "prompt_tps": 2463.0,
+      "pareto_3d": true,
+      "top_formats": [
+        {"format": "IQ3_XXS", "pct": 32.8},
+        {"format": "IQ4_NL", "pct": 18.5},
+        {"format": "Q2_0", "pct": 12.9},
+        {"format": "IQ3_S", "pct": 8.5}
+      ]
+    },
+    {
+      "name": "looped-3.2bpw-pv",
+      "size_gb": 10.346,
+      "bpw": 3.175,
+      "kv_headroom_32gb_gb": 21.15,
+      "mean_ood_kl": 0.20919,
+      "top1_pct": 85.94,
+      "decode_tps": 74.96,
+      "prompt_tps": 2110.87,
+      "pareto_3d": false
+    },
+    {
+      "name": "looped-2.6bpw-init",
+      "size_gb": 8.391,
+      "bpw": 2.575,
+      "kv_headroom_32gb_gb": 23.11,
+      "mean_ood_kl": 1.49394,
+      "top1_pct": 70.48,
+      "decode_tps": 79.19,
+      "prompt_tps": 2416.2,
+      "pareto_3d": true,
+      "top_formats": [
+        {"format": "Q2_0", "pct": 25.1},
+        {"format": "IQ2_S", "pct": 20.8},
+        {"format": "IQ2_XXS", "pct": 14.6},
+        {"format": "IQ3_XXS", "pct": 12.5}
+      ]
+    }
+  ]
+}

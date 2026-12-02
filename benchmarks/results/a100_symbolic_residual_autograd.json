@@ -1,0 +1,40 @@
+{
+  "benchmark": "a100_symbolic_residual_autograd",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "torch_version": "2.15.0+cu132",
+  "d_model": 2304,
+  "num_passes": 3,
+  "configs": {
+    "B_Small_16K": {
+      "total_params": 4934211,
+      "measured_param_vram_mib": 9.41,
+      "measured_peak_train_2048_vram_mib": 163.81,
+      "step0_bf16_max_abs_diff": 0.0,
+      "fwd_seq2048_bf16_median_ms": 1.6578,
+      "fwd_bwd_seq2048_bf16_median_ms": 5.6031,
+      "decode_1tok_bf16_median_ms": 1.6187
+    },
+    "B_Large_131K": {
+      "total_params": 34294339,
+      "measured_param_vram_mib": 65.41,
+      "measured_peak_train_2048_vram_mib": 210.81,
+      "step0_bf16_max_abs_diff": 0.0,
+      "fwd_seq2048_bf16_median_ms": 1.6703,
+      "fwd_bwd_seq2048_bf16_median_ms": 3.604,
+      "decode_1tok_bf16_median_ms": 1.6274
+    }
+  },
+  "cuda_3pass_checkpoint_grad_parity": {
+    "max_abs_gate_grad_diff": 0.0,
+    "max_abs_table_grad_diff": 0.0,
+    "max_abs_out_proj_grad_diff": 0.0,
+    "passed_1e6": true
+  },
+  "cuda_bf16_3pass_convergence": {
+    "init_loss": 0.144531,
+    "final_loss": 0.029907,
+    "loss_ratio": 0.2069,
+    "learned_gates": [0.1416, 0.1416, 0.1416],
+    "nan_seen": false
+  }
+}

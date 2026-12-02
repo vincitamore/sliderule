@@ -1,0 +1,54 @@
+SlideRule
+Copyright 2026 SlideRule Contributors
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.
+
+========================================================================
+Third-Party Notices and Attribution
+========================================================================
+
+1. PocketRL (Apache License, Version 2.0)
+-----------------------------------------
+`sliderule/optim/actgra.py` adapts and extends Activation-fitted Gradient
+Projection (ActGRA) and low-bit stochastic rounding remainders from:
+
+  Project:   PocketRL (https://github.com/dualverse-ai/pocketrl)
+  Paper:     Stephen Chung & Wenyu Du, DualverseAI, arXiv:2611.37942
+  Copyright: Copyright 2026 DualverseAI
+  License:   Apache License, Version 2.0
+             http://www.apache.org/licenses/LICENSE-2.0
+
+Upstream NOTICE retained per Apache License 2.0 Section 4(d):
+
+  PocketRL
+  Copyright 2026 DualverseAI
+
+  This product includes software adapted from Understanding R1-Zero-Like Training
+  (https://github.com/sail-sg/understand-r1-zero), Copyright 2025 Garena Online
+  Private Limited, licensed under the Apache License, Version 2.0.
+
+Summary of SlideRule modifications in `sliderule/optim/actgra.py`:
+  - Pure-PyTorch `torch.optim.Optimizer` subclass (`ActGRAOptimizer`) portable
+    across NVIDIA CUDA, AMD ROCm, and CPU with both explicit
+    `calibrate()` / `begin_step()` / `step()` and `auto_calibrate=True` lifecycles.
+  - MoE-aware per-module rank policy (`dense_rank` vs `expert_rank`), automatic
+    router/gate exclusion, per-layer step counters, and sparse-expert low-token
+    SVD subspace completion / cold-expert bit-identical skip.
+  - General dense `add_delta_()` API and row-chunked `add_low_rank_()` lifting
+    on `QuantizedRemainderBF16` with packed 4-bit (0.5 B/param) and 8-bit
+    (1.0 B/param) stochastic rounding remainders.
+
+2. EpistemicEvolution (MIT License)
+-----------------------------------
+Methodology notes and evolutionary search patterns referenced in the
+quantization and context-optimization evaluation harness draw inspiration from:
+
+  Project:   EpistemicEvolution
+  License:   MIT License
+
+3. Companion Discrete Engine
+----------------------------
+Symbolic suffix indexing, causal streaming state atoms, and discrete-residual
+primitives in `sliderule/symbolic/` and `sliderule/kernels/` were co-designed
+with our companion gradient-free discrete sequence engine (`abacus`).

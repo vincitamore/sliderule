@@ -1,0 +1,214 @@
+{
+  "benchmark": "blackwell_rtx_pro_6000_engine_shootout",
+  "hardware": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "compute_capability": "sm_120",
+    "vram_total_mib": 97887.0,
+    "engines": [
+      "vLLM 0.35.0",
+      "SGLang PR #51926",
+      "llama.cpp 1.1.0-dev (sm_120a)"
+    ]
+  },
+  "single_stream_depth_sweep": [
+    {
+      "engine": "llama.cpp sm_120a",
+      "model": "Inkling-2-Mini NVFP4",
+      "mode": "base",
+      "decode_tps_by_depth": {"0K": 117.7, "8K": 113.5, "32K": 106.6, "64K": 97.9, "128K": null},
+      "prefix_speedup_by_depth": {"0K": 1.75, "8K": 8.67, "32K": 28.76, "64K": 63.12},
+      "bs4_agg_tps": 287.1,
+      "bs8_agg_tps": null,
+      "peak_vram_mib": 21281.0
+    },
+    {
+      "engine": "llama.cpp sm_120a",
+      "model": "Inkling-2-Mini NVFP4",
+      "mode": "dspark_q8_0",
+      "decode_tps_by_depth": {"0K": 81.1, "8K": 91.3, "32K": 72.5, "64K": 66.8, "128K": null},
+      "spec_probe_tps": 118.5,
+      "spec_accept_rate": 0.671,
+      "peak_vram_mib": 23431.0
+    },
+    {
+      "engine": "vLLM 0.35.0",
+      "model": "Inkling-2-Mini NVFP4",
+      "mode": "base",
+      "decode_tps_by_depth": {"0K": 160.9, "8K": 152.2, "32K": 135.7, "64K": 118.8, "128K": 95.8},
+      "prefix_speedup_by_depth": {"0K": 32.03, "8K": 6.57, "32K": 2.52, "64K": 8.79, "128K": 1.18},
+      "prefill_128k_tps": 9553.9,
+      "bs4_agg_tps": 306.6,
+      "bs8_agg_tps": 264.9,
+      "peak_vram_mib": 93283.0
+    },
+    {
+      "engine": "vLLM 0.35.0",
+      "model": "Inkling-2-Mini NVFP4",
+      "mode": "dspark_k7",
+      "decode_tps_by_depth": {"0K": 325.8, "8K": 311.9, "32K": 264.9, "64K": 246.5, "128K": 176.0},
+      "prefix_speedup_by_depth": {"0K": 1.25, "8K": 1.02, "32K": 17.67, "64K": 27.64, "128K": 1.00},
+      "decode_speedup_vs_llamacpp_0k": 2.77,
+      "decode_speedup_vs_vllm_base_128k": 1.84,
+      "bs4_agg_tps": 426.5,
+      "bs8_agg_tps": 149.9,
+      "spec_probe_tps": 418.1,
+      "spec_probe_tpot_ms": 2.39,
+      "spec_probe_accept_rate": 0.329,
+      "acceptance_contrast": {
+        "temp_0.0": {"eff_tps": 108.6, "accept_rate": 0.2474, "draft_tokens": 2639, "accepted_tokens": 653},
+        "temp_0.6": {"eff_tps": 193.0, "accept_rate": 0.2189, "draft_tokens": 2842, "accepted_tokens": 622}
+      },
+      "peak_vram_mib": 86577.0
+    },
+    {
+      "engine": "vLLM 0.35.0",
+      "model": "Inkling-2-Mini NVFP4",
+      "mode": "suffix_decoding",
+      "decode_tps_by_depth": {"0K": 194.1, "8K": 205.4, "32K": 288.1},
+      "prefix_speedup_by_depth": {"32K": 17.80},
+      "decode_speedup_vs_vllm_base_32k": 2.12,
+      "bs4_agg_tps": 212.0,
+      "peak_vram_mib": 85795.0
+    },
+    {
+      "engine": "vLLM 0.35.0",
+      "model": "Qwen3.6-35B-A3B-NVFP4",
+      "mode": "base",
+      "decode_tps_by_depth": {"0K": 268.6, "8K": 256.7, "32K": 218.2, "64K": 186.6, "128K": 143.1},
+      "prefix_speedup_by_depth": {"8K": 3.03, "32K": 3.75, "64K": 26.68, "128K": 37.23},
+      "prefill_8k_tps": 36930.0,
+      "bs4_agg_tps": 667.0,
+      "bs8_agg_tps": 1161.4,
+      "peak_vram_mib": 91733.0
+    },
+    {
+      "engine": "vLLM 0.35.0",
+      "model": "Qwen3.8-27B-NVFP4",
+      "mode": "base",
+      "decode_tps_by_depth": {"0K": 63.1, "8K": 62.8, "32K": 59.4, "64K": 55.3, "128K": 48.8},
+      "prefix_speedup_by_depth": {"8K": 6.72, "32K": 21.01, "64K": 44.70, "128K": 121.78},
+      "cold_ttft_128k_ms": 56741.8,
+      "warm_ttft_128k_ms": 465.9,
+      "bs4_agg_tps": 220.6,
+      "bs8_agg_tps": 433.0,
+      "peak_vram_mib": 92297.0
+    }
+  ],
+  "vram_32gb_cap_checks": {
+    "flags": "--gpu-memory-utilization 0.33 --kv-cache-dtype fp8 --max-num-seqs 8",
+    "results": [
+      {
+        "model": "Qwen3.6-35B-A3B-NVFP4",
+        "engine": "vLLM 0.35.0",
+        "weights_gib": 20.28,
+        "available_kv_gib": 9.05,
+        "kv_capacity_tokens": 716578,
+        "peak_vram_mib": 32287.0,
+        "decode_tps": {"0K": 268.7, "8K": 267.7, "32K": 247.8, "64K": 227.4},
+        "prefix_speedup_64k": 15.51,
+        "status": "ok"
+      },
+      {
+        "model": "Qwen3.8-27B-NVFP4",
+        "engine": "vLLM 0.35.0",
+        "weights_gib": 23.44,
+        "available_kv_gib": 7.94,
+        "kv_capacity_tokens": 186185,
+        "peak_vram_mib": 32315.0,
+        "decode_tps": {"0K": 63.3, "8K": 62.3, "32K": 59.5, "64K": 55.5},
+        "prefix_speedup_64k": 45.87,
+        "status": "ok"
+      },
+      {
+        "model": "Inkling-2-Mini NVFP4",
+        "engine": "vLLM 0.35.0",
+        "weights_gib": 18.24,
+        "available_kv_gib": 11.07,
+        "kv_capacity_tokens": 13408,
+        "min_kv_required_for_40k_gib": 13.96,
+        "status": "kv_padding_regression",
+        "finding": "48-layer looped KV group padding wastes ~350% KV memory under vLLM 0.35.0; llama.cpp holds 64K inside 20.8 GiB (21,281 MiB)."
+      }
+    ]
+  },
+  "multilora_hotswap": {
+    "engine": "vLLM 0.35.0 (Punica attention-only 35 MB adapters)",
+    "model": "Inkling-2-Mini NVFP4",
+    "adapters": ["base", "cli_ops", "incident_triage", "graph_audit"],
+    "mean_swap_overhead_ms": -5.7,
+    "domain_parity_pct": 100.0,
+    "base_decode_tps": 153.8,
+    "lora_decode_tps": 124.3,
+    "bs4_agg_tps": 396.5
+  },
+  "symbolic_accelerated_inference": {
+    "domain_seeded_suffix_decoding": {
+      "unseeded_mean_tps": 172.4,
+      "unseeded_acc": "2/4",
+      "seeded_warm_mean_tps": 360.5,
+      "seeded_warm_acc": "3/4",
+      "speedup_x": 2.09,
+      "by_task": [
+        {"task": "inventory_table", "unseeded_tps": 149.6, "seeded_warm_tps": 293.2},
+        {"task": "structured_fleet_cli", "unseeded_tps": 206.4, "seeded_warm_tps": 202.5},
+        {"task": "knowledge_graph_links", "unseeded_tps": 174.2, "seeded_warm_tps": 631.5},
+        {"task": "structured_docs_cli", "unseeded_tps": 159.4, "seeded_warm_tps": 314.8}
+      ]
+    },
+    "compiled_xgrammar": {
+      "plain_tpot_ms": 6.22,
+      "guided_tpot_ms": 6.22,
+      "tpot_overhead_ms": 0.0,
+      "tpot_overhead_pct": 0.0,
+      "unconstrained_mean_tps": 154.9,
+      "xgrammar_json_mean_tps": 152.8,
+      "xgrammar_ebnf_mean_tps": 154.5,
+      "valid_outputs": "8/8"
+    },
+    "inline_streaming_micro_probes": {
+      "n": 12,
+      "bare_pass": 7,
+      "bare_rate": 0.5833,
+      "inline_pass": 12,
+      "inline_rate": 1.0,
+      "accuracy_lift_pp": 41.7,
+      "total_probes_fired": 15,
+      "mean_probe_exec_ms": 0.1483,
+      "delimiter_finding": "Native <|content_thinking|> special tokens end in |>, requiring collision-safe [[probe:...]]> delimiters with stop=[']]>']."
+    },
+    "long_context_needle_simplex_rescue": {
+      "Qwen3.8-27B-NVFP4": {
+        "32K": {"neural": "22/24 (91.7%)", "rescued": "24/24 (100.0%)", "symbolic_ms": 35.96},
+        "64K": {"neural": "11/12 (91.7%)", "rescued": "12/12 (100.0%)", "symbolic_ms": 69.08},
+        "128K": {"neural": "11/12 (91.7%)", "rescued": "12/12 (100.0%)", "symbolic_ms": 132.75}
+      },
+      "Inkling-2-Mini NVFP4": {
+        "32K": {"neural": "23/24 (95.8%)", "rescued": "24/24 (100.0%)", "symbolic_ms": 35.12},
+        "64K": {"neural": "12/12 (100.0%)", "rescued": "12/12 (100.0%)", "symbolic_ms": 75.42},
+        "128K": {"neural": "12/12 (100.0%)", "rescued": "12/12 (100.0%)", "symbolic_ms": 146.08}
+      }
+    },
+    "live_convex_simplex_logprob_mixing": {
+      "eval_tokens": 638,
+      "kkt_residual_max": 1.82e-13,
+      "neural_mean_nll": 2.2539,
+      "mixed_oof_mean_nll": 0.4355,
+      "delta_nll": -1.8184,
+      "neural_top1_acc": 0.7382,
+      "mixed_oof_top1_acc": 0.9483,
+      "structured_id_top1_acc": 0.9957,
+      "structured_path_top1_acc": 1.0,
+      "general_control_delta_nll_analytic": 0.0013
+    }
+  },
+  "sglang_sm120_finding": {
+    "pr": "PR #51926",
+    "weight_load_s": 2.10,
+    "weight_vram_gb": 17.87,
+    "swakvpool_gb": 58.12,
+    "full_kv_tokens": 1269376,
+    "swa_kv_tokens": 126848,
+    "triton_backend_error": "AssertionError: Inkling2 requires FA4 attention",
+    "fa4_backend_finding": "Hangs >240s on first bs=8 decode CUDA graph capture on sm_120 (FA4 CuTe-DSL targets datacenter sm_100 tcgen05/TMEM)."
+  }
+}
