@@ -57,8 +57,13 @@ Repository = "https://github.com/vincitamore/sliderule"
 [project.scripts]
 sliderule-bench = "sliderule.bench.engines:main"
 sliderule-lora-convert = "sliderule.bench.lora_convert:main"
+sliderule-vllm-inkling-fix = "sliderule.bench.vllm_inkling_kv_fix:main"
 sliderule-triton-bench = "sliderule.kernels.triton_symbolic_residual:main"
+sliderule-hadamard-kv = "sliderule.kernels.uint32_hadamard_kv:main"
 sliderule-quant = "sliderule.quant.looped_sensitivity:main"
+
+[project.entry-points."vllm.general_plugins"]
+inkling_kv_fix = "sliderule.bench.vllm_inkling_kv_fix:register_inkling_kv_fix"
 
 [tool.setuptools.packages.find]
 where = ["."]

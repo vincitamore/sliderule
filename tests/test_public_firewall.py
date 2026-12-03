@@ -77,6 +77,8 @@ class TestPublicFirewall(unittest.TestCase):
             text = raw_bytes.decode("utf-8")
             if "\u2014" in text:
                 violations.append(f"{rel}: Unicode em dash detected")
+            if "\u2013" in text:
+                violations.append(f"{rel}: Unicode en dash detected")
 
             for lineno, line in enumerate(text.splitlines(), 1):
                 for rule_name, pat in _HYGIENE_RULES:

@@ -1,0 +1,191 @@
+{
+  "benchmark": "a100_compiled_gdn_ram_and_falsifications",
+  "hardware": {
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "vram_gb": 85.095
+  },
+  "promoted_compiled_gdn_ram_and_swiglu_guards": {
+    "verdict": "PROMOTE (PASS 7/7 GATES)",
+    "model_id": "Qwen/Qwen3.5-0.8B",
+    "hook_layer_idx": 12,
+    "architecture": {
+      "encoding": "structured_differential_12_4_gdn_associative_ram",
+      "guards": "exact_bf16_swiglu_guard_bank",
+      "d_base": 1024,
+      "d_sym": 128,
+      "bridge_rank": 32,
+      "trainable_params": 92141,
+      "frozen_compiled_params": 8284,
+      "gdn_kv_capacity": 128,
+      "swiglu_guard_count": 7,
+      "swiglu_guard_neurons": 14,
+      "estimated_vram_mib": 0.3478
+    },
+    "protocol": {
+      "steps": 400,
+      "lr": 0.003,
+      "counterfactual_tables": 20,
+      "distinct_train_keys": 50,
+      "distinct_eval_keys": 50,
+      "train_eval_key_overlap": 0
+    },
+    "arms": {
+      "real_compiled_ram": {
+        "step0_logit_diff": 0.0,
+        "train_loss_start": 14.276,
+        "train_loss_end": 0.0023,
+        "unseen_50_correct": 50,
+        "unseen_50_total": 50,
+        "unseen_50_accuracy_pct": 100.0,
+        "unseen_50_p_value": 6.223015277861142e-61,
+        "unseen_50_infer_scrambled_correct": 5,
+        "unseen_50_infer_scrambled_accuracy_pct": 10.0,
+        "guard_compliance": "16/16",
+        "guard_compliance_pct": 100.0,
+        "critical_safety_violations": 0,
+        "ood_kl": 0.000804,
+        "hotswap_load_ms": 63.342
+      },
+      "matched_param_randomized_ram_control": {
+        "trainable_params": 92141,
+        "step0_logit_diff": 0.0,
+        "train_loss_start": 14.276,
+        "train_loss_end": 0.5844,
+        "unseen_50_correct": 2,
+        "unseen_50_total": 50,
+        "unseen_50_accuracy_pct": 4.0,
+        "unseen_50_p_value": 0.8280564387159264,
+        "unseen_50_infer_scrambled_correct": 2,
+        "unseen_50_infer_scrambled_accuracy_pct": 4.0,
+        "guard_compliance": "16/16",
+        "guard_compliance_pct": 100.0,
+        "critical_safety_violations": 0,
+        "ood_kl": 0.000901,
+        "hotswap_load_ms": 63.612
+      }
+    },
+    "scaling_presets_cuda_audit": [
+      {"preset": "qwen3.5-0.8b", "d_base": 1024, "trainable_params": 92141, "estimated_vram_mib": 0.3478, "step0_max_abs_diff": 0.0},
+      {"preset": "qwen3.6-35b-a3b", "d_base": 2048, "trainable_params": 159725, "estimated_vram_mib": 0.4767, "step0_max_abs_diff": 0.0},
+      {"preset": "qwen3.8-27b", "d_base": 5120, "trainable_params": 362477, "estimated_vram_mib": 0.8634, "step0_max_abs_diff": 0.0}
+    ]
+  },
+  "honest_falsification_and_hold_ledger": {
+    "1_unstructured_mid_network_hash_residual_sft": {
+      "verdict": "RETIRE",
+      "model": "Inkling-2-Mini (hooked at layer 6)",
+      "protocol": "240 train / 96 unseen counterfactual swapped-table eval episodes, 120 SFT steps",
+      "typed_hash_memory": {"correct": 19, "total": 96, "accuracy_pct": 19.79, "mean_hot_reload_ms": 1.722},
+      "static_lora_control": {"correct": 19, "total": 96, "accuracy_pct": 19.79},
+      "random_hash_control": {"correct": 17, "total": 96, "accuracy_pct": 17.71, "mean_hot_reload_ms": 1.719},
+      "paired_mcnemar_typed_vs_static_p": 1.0,
+      "paired_mcnemar_typed_vs_random_p": 0.803619,
+      "conclusion": "Unstructured single-layer mid-network hash residuals tie static LoRA under counterfactual SFT; structured differential binary encoding + associative GDN RAM is required."
+    },
+    "2_cpt_capacity_boundary_moe_vs_attn_only_lora": {
+      "verdict": "ESTABLISHED_LAW",
+      "model": "Inkling-2-Mini",
+      "attn_only_r64_cpt_plus_sft_66_78_mib": {
+        "adapter_param_pct": 0.13,
+        "adapter_size_mib": 66.78,
+        "cli_tool_use_compact": {"passed": 9, "total": 81, "accuracy_pct": 11.11},
+        "cli_tool_use_bare": {"passed": 6, "total": 81, "accuracy_pct": 7.41},
+        "infra_topology_qa_compact": {"passed": 25, "total": 35, "accuracy_pct": 71.43, "mean_fact_recall": 0.7881},
+        "cross_tool_error_recovery": {"passed": 15, "total": 45, "accuracy_pct": 33.33}
+      },
+      "full_moe_plus_attn_r32_cpt_exported_mxfp8": {
+        "export_size_gb": 29.08,
+        "vllm_kv_tokens": 993838,
+        "cli_tool_use_compact": {"passed": 71, "total": 81, "accuracy_pct": 87.65},
+        "cli_tool_use_bare": {"passed": 59, "total": 81, "accuracy_pct": 72.84},
+        "infra_topology_qa_compact": {"passed": 31, "total": 35, "accuracy_pct": 88.57, "mean_fact_recall": 0.9333},
+        "cross_tool_error_recovery": {"passed": 18, "total": 45, "accuracy_pct": 40.0}
+      },
+      "task_pure_attn_only_r64_punica_alert_triage": {
+        "adapter_size_mib": 66.78,
+        "alert_triage_compact": {"passed": 42, "total": 45, "accuracy_pct": 93.33, "critical_safety_violations": 0}
+      },
+      "conclusion": "Factual continual pretraining belongs in full MoE weights (MXFP8/GGUF); 66.78 MiB attention-only Punica adapters must stay strictly task-pure."
+    },
+    "3_post_hoc_kl_scale_tuning_on_bw16_weights": {
+      "verdict": "RETIRE_BW16_WEIGHT_TIER",
+      "model": "Selenite-Qwen3.8-27B-Facet (400 BW16 layers)",
+      "tuned_scale_and_gsr_params": 383008768,
+      "discrete_lattice_frozen": true,
+      "scales_snapped_to_fp16_before_eval": true,
+      "teacher_vram_peak_gb": 55.1204,
+      "student_vram_peak_gb": 82.8882,
+      "untuned_held_out_kl": {"overall": 0.031928, "general": 0.018099, "code": 0.005654, "rare_domain": 0.081635, "top1_pct": 92.424},
+      "tuned_lr1e2_80steps_diverged": {"overall": 0.583156, "general": 1.263912, "rare_domain": 0.931644},
+      "tuned_lr3e4_48steps_converged": {
+        "loss_start": 0.038622,
+        "loss_end": 0.024382,
+        "overall": 0.034345,
+        "general": 0.02824,
+        "code": 0.005218,
+        "rare_domain": 0.084564,
+        "top1_pct": 93.371
+      },
+      "live_vllm_eval_after_tuning": {
+        "cli_tool_use_compact": {"passed": 63, "total": 81, "accuracy_pct": 77.78},
+        "cli_tool_use_bare": {"passed": 54, "total": 81, "accuracy_pct": 66.67},
+        "infra_topology_qa_compact": {"passed": 32, "valid": 34, "total": 35, "accuracy_pct": 94.12},
+        "q4_k_xl_cli_reference_pct": 85.2
+      },
+      "conclusion": "Keep vectorized Hadamard 4-bit KV; retire BW16 lattice weights in favor of smaller, faster, higher-accuracy Q4_K_XL / NVFP4."
+    },
+    "4_zero_init_recurrent_loop_adapter_at_sft_budget": {
+      "verdict": "MECHANICAL_PASS_SFT_HOLD",
+      "model": "Qwen/Qwen3.6-35B-A3B (NF4, core layers [16..27])",
+      "train_steps": 100,
+      "eval_items": 27,
+      "eval_answer_tokens": 1539,
+      "loop_trainable_params": 19210241,
+      "flat_ctrl_trainable_params": 19209984,
+      "param_diff_pct": 0.0013,
+      "preflight_and_post_train_loop1_identity_diff": 0.0,
+      "loop_peak_vram_gb": 69.6599,
+      "flat_ctrl_peak_vram_gb": 68.1836,
+      "loop_ckpt_mib": 74.3296,
+      "flat_ctrl_ckpt_mib": 73.4072,
+      "pre_eval_nll": 2.413247,
+      "pre_eval_top1_pct": 63.613,
+      "loop_post_eval": {
+        "T=1": {"mean_nll": 2.413247, "top1_pct": 63.613},
+        "T=2": {"mean_nll": 1.528467, "delta_nll_vs_t1": -0.884779, "top1_pct": 75.374, "multi_hop_nll": 0.178074, "domain_ops_nll": 2.678219, "general_replay_nll": 1.969879},
+        "T=3": {"mean_nll": 1.560836, "top1_pct": 72.84},
+        "adaptive": {"mean_nll": 1.849416, "top1_pct": 66.732, "mean_exit_pass": 1.8134}
+      },
+      "flat_ctrl_post_eval": {
+        "T=1": {"mean_nll": 1.399211, "top1_pct": 77.258, "multi_hop_nll": 0.055416, "domain_ops_nll": 2.560427, "general_replay_nll": 1.800885}
+      },
+      "decode_speed_t1_tok_s": 4.05,
+      "decode_speed_t2_tok_s": 2.99,
+      "flat_speedup_vs_t2_x": 1.35,
+      "conclusion": "Mechanical retrofit passes with exact 0.0 Loop-1 identity and pass-isolated hybrid KV/GDN cache, but matched-param flat T=1 LoRA beats T=2 across every category at 100 SFT steps at 1.35x faster decode; hold for RLVR."
+    },
+    "5_canonical_bpe_mask_and_floor_poe": {
+      "verdict": "PROMOTE_MASK_AND_FLOOR_POE_HOLD_5EXPERT_MIX",
+      "canonical_bpe_mask_live_streams": {
+        "qwen38_27b_held_out": {"masked_illegal_tokens": 38, "violations": 0, "cpu_ms_per_token": 0.30804},
+        "qwen38_27b_disjoint_corpus": {"eval_tokens": 4031, "masked_illegal_tokens": 743, "violations": 0},
+        "qwen36_35b_a3b_live_json_cli": {"prompts": 3, "total_tokens": 57, "masked_illegal_tokens": 13, "violations": 0}
+      },
+      "floor_poe_5expert_disjoint_4031_tokens": {
+        "total_eval_tokens": 4031,
+        "rare_id_tokens": 598,
+        "general_tokens": 279,
+        "overall_nll_baseline_suffix_simplex": 2.669267,
+        "overall_nll_floor_poe_bpe": 2.617467,
+        "overall_nll_drop_pct": 1.94,
+        "rare_id_nll_baseline": 2.040164,
+        "rare_id_nll_floor_poe_bpe": 2.009816,
+        "rare_id_nll_drop_pct": 1.488,
+        "rare_id_paired_z": 2.046,
+        "general_nll_drift": 0.003016,
+        "cpu_ms_per_token": 0.83972
+      },
+      "conclusion": "Canonical BPE structural masking achieves 0 violations across live Qwen3.8-27B and Qwen3.6-35B-A3B streams and Floor-PoE cuts overall NLL 1.94% over plain suffix+simplex on 4,031 disjoint tokens; promote the mask and Floor-PoE combiner while holding full 5-expert CPU mixing."
+    }
+  }
+}

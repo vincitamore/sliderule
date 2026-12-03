@@ -1,0 +1,137 @@
+{
+  "benchmark": "blackwell_a100_uint32_hadamard_kv",
+  "kernel_module": "sliderule.kernels.uint32_hadamard_kv",
+  "geometry": {
+    "n_q_heads": 24,
+    "n_kv_heads": 4,
+    "head_dim": 256,
+    "n_full_attn_layers": 16,
+    "mode": "K4/V4",
+    "kv_bytes_128k_1layer": 150994944,
+    "total_bytes_128k_1layer_mb": 151.02,
+    "kv_footprint_128k_16layers_gb": 2.42,
+    "compression_vs_bf16_x": 3.56
+  },
+  "op_count_audit_128k": {
+    "scalar_byte_loads": 134217728,
+    "vec_uint32_loads": 33554432,
+    "vec_uint4_ldg128_loads": 8388608,
+    "load_reduction_uint32_x": 4.0,
+    "load_reduction_uint4_x": 16.0,
+    "scalar_total_unpack_ops": 1207959552,
+    "vec_total_unpack_ops": 134217728,
+    "total_op_reduction_x": 9.0
+  },
+  "baselines_128k": {
+    "scalar_triton_splitk_ms": 88.32,
+    "scalar_triton_splitk_bw_gbs": 1.71,
+    "upstream_cuda_single_group_ms": 112.74,
+    "upstream_cuda_single_group_bw_gbs": 1.34
+  },
+  "blackwell_sm120": {
+    "hardware": {
+      "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "sm_count": 188,
+      "torch_version": "2.14.0+cu130",
+      "triton_version": "3.8.0"
+    },
+    "parity_non_multiple": {
+      "seq_lens": [131, 4097, 65537],
+      "checks_passed": 18,
+      "checks_total": 18,
+      "max_abs_diff": 6e-07
+    },
+    "accuracy_vs_fp32_2048": {
+      "gaussian": {
+        "cosine_h32_off": 0.995177,
+        "rel_l2_h32_off": 0.098278,
+        "cosine_h32_on": 0.995106,
+        "rel_l2_h32_on": 0.099429
+      },
+      "llm_channel_outliers": {
+        "cosine_h32_off": 0.999985,
+        "rel_l2_h32_off": 0.005454,
+        "cosine_h32_on": 0.999998,
+        "rel_l2_h32_on": 0.002074,
+        "rel_l2_reduction_x": 2.63
+      }
+    },
+    "best_128k": {
+      "variant": "unrolled",
+      "hadamard_h32": false,
+      "latency_1layer_ms": 0.58992,
+      "latency_16layers_ms": 9.439,
+      "effective_bw_gbs": 256.0,
+      "speedup_vs_scalar_triton_x": 149.72,
+      "speedup_vs_upstream_cuda_x": 191.11
+    },
+    "unrolled_sweep": [
+      {"seq_len": 8192, "hadamard_h32": false, "latency_1l_ms": 0.08384, "latency_16l_ms": 1.341, "effective_bw_gbs": 112.85},
+      {"seq_len": 8192, "hadamard_h32": true, "latency_1l_ms": 0.21162, "latency_16l_ms": 3.386, "effective_bw_gbs": 44.71},
+      {"seq_len": 32768, "hadamard_h32": false, "latency_1l_ms": 0.18019, "latency_16l_ms": 2.883, "effective_bw_gbs": 209.63},
+      {"seq_len": 32768, "hadamard_h32": true, "latency_1l_ms": 0.20992, "latency_16l_ms": 3.359, "effective_bw_gbs": 179.94},
+      {"seq_len": 65536, "hadamard_h32": false, "latency_1l_ms": 0.30474, "latency_16l_ms": 4.876, "effective_bw_gbs": 247.82},
+      {"seq_len": 65536, "hadamard_h32": true, "latency_1l_ms": 0.33571, "latency_16l_ms": 5.371, "effective_bw_gbs": 224.96},
+      {"seq_len": 131072, "hadamard_h32": false, "latency_1l_ms": 0.58992, "latency_16l_ms": 9.439, "effective_bw_gbs": 256.0, "speedup_vs_scalar_x": 149.72, "speedup_vs_cuda_x": 191.11},
+      {"seq_len": 131072, "hadamard_h32": true, "latency_1l_ms": 0.62198, "latency_16l_ms": 9.952, "effective_bw_gbs": 242.8, "speedup_vs_scalar_x": 142.0, "speedup_vs_cuda_x": 181.26}
+    ],
+    "variant_comparison_128k_h32_off": [
+      {"variant": "unrolled", "latency_1l_ms": 0.58992, "latency_16l_ms": 9.439, "effective_bw_gbs": 256.0},
+      {"variant": "3d_tensor_unpack", "latency_1l_ms": 1.0343, "latency_16l_ms": 16.549, "effective_bw_gbs": 146.01},
+      {"variant": "gqa_shared_ieee_dot", "latency_1l_ms": 1.19958, "latency_16l_ms": 19.193, "effective_bw_gbs": 125.89}
+    ]
+  },
+  "a100_sm80": {
+    "hardware": {
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "sm_count": 108,
+      "torch_version": "2.14.1+cu130",
+      "triton_version": "3.8.0"
+    },
+    "parity_non_multiple": {
+      "seq_lens": [131, 4097, 65537],
+      "checks_passed": 18,
+      "checks_total": 18,
+      "max_abs_diff": 5e-07
+    },
+    "accuracy_vs_fp32_2048": {
+      "gaussian": {
+        "cosine_h32_off": 0.995555,
+        "rel_l2_h32_off": 0.09441,
+        "cosine_h32_on": 0.995157,
+        "rel_l2_h32_on": 0.09889
+      },
+      "llm_channel_outliers": {
+        "cosine_h32_off": 0.999985,
+        "rel_l2_h32_off": 0.005382,
+        "cosine_h32_on": 0.999998,
+        "rel_l2_h32_on": 0.001971,
+        "rel_l2_reduction_x": 2.73
+      }
+    },
+    "best_128k": {
+      "variant": "unrolled",
+      "hadamard_h32": false,
+      "latency_1layer_ms": 1.44077,
+      "latency_16layers_ms": 23.052,
+      "effective_bw_gbs": 104.82,
+      "speedup_vs_scalar_triton_x": 61.3,
+      "speedup_vs_upstream_cuda_x": 78.25
+    },
+    "unrolled_sweep": [
+      {"seq_len": 8192, "hadamard_h32": false, "latency_1l_ms": 0.21094, "latency_16l_ms": 3.375, "effective_bw_gbs": 44.86},
+      {"seq_len": 8192, "hadamard_h32": true, "latency_1l_ms": 0.36454, "latency_16l_ms": 5.833, "effective_bw_gbs": 25.96},
+      {"seq_len": 32768, "hadamard_h32": false, "latency_1l_ms": 0.52941, "latency_16l_ms": 8.471, "effective_bw_gbs": 71.35},
+      {"seq_len": 32768, "hadamard_h32": true, "latency_1l_ms": 0.6441, "latency_16l_ms": 10.306, "effective_bw_gbs": 58.65},
+      {"seq_len": 65536, "hadamard_h32": false, "latency_1l_ms": 0.77824, "latency_16l_ms": 12.452, "effective_bw_gbs": 97.04},
+      {"seq_len": 65536, "hadamard_h32": true, "latency_1l_ms": 0.89805, "latency_16l_ms": 14.369, "effective_bw_gbs": 84.1},
+      {"seq_len": 131072, "hadamard_h32": false, "latency_1l_ms": 1.44077, "latency_16l_ms": 23.052, "effective_bw_gbs": 104.82, "speedup_vs_scalar_x": 61.3, "speedup_vs_cuda_x": 78.25},
+      {"seq_len": 131072, "hadamard_h32": true, "latency_1l_ms": 1.55341, "latency_16l_ms": 24.855, "effective_bw_gbs": 97.22, "speedup_vs_scalar_x": 56.86, "speedup_vs_cuda_x": 72.58}
+    ],
+    "variant_comparison_128k_h32_off": [
+      {"variant": "unrolled", "latency_1l_ms": 1.44077, "latency_16l_ms": 23.052, "effective_bw_gbs": 104.82},
+      {"variant": "3d_tensor_unpack", "latency_1l_ms": 2.47501, "latency_16l_ms": 39.6, "effective_bw_gbs": 61.02},
+      {"variant": "gqa_shared_ieee_dot", "latency_1l_ms": 2.73101, "latency_16l_ms": 43.696, "effective_bw_gbs": 55.3}
+    ]
+  }
+}

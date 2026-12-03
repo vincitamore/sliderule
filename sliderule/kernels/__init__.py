@@ -1,4 +1,4 @@
-"""Portable Triton (CUDA + ROCm) and torch.compile kernels for symbolic residual fusion."""
+"""Portable Triton (CUDA + ROCm) and PyTorch kernels for symbolic residuals and quantized KV FlashDecode."""
 
 from sliderule.kernels.triton_symbolic_residual import (
     FusedSymbolicResidualHookHandle,
@@ -12,16 +12,46 @@ from sliderule.kernels.triton_symbolic_residual import (
     render_benchmark_markdown,
     run_benchmark_suite,
 )
+from sliderule.kernels.uint32_hadamard_kv import (
+    H32_SYLVESTER_NP,
+    H32_WALSH_NP,
+    KV_GROUP_SIZE,
+    KV_NIBBLES_PER_WORD,
+    KV_WORDS_PER_GROUP,
+    apply_hadamard32,
+    chunked_reference_k4v4_decode,
+    count_kv_unpack_ops,
+    kv_layer_bytes_k4v4,
+    pack_uint32_k4v4,
+    reference_k4v4_decode,
+    run_hadamard_kv_benchmark,
+    uint32_hadamard_splitk_decode,
+    unpack_uint32_k4v4,
+)
 
 __all__ = [
     "FusedSymbolicResidualHookHandle",
     "FusedSymbolicResidualLayer",
+    "H32_SYLVESTER_NP",
+    "H32_WALSH_NP",
+    "KV_GROUP_SIZE",
+    "KV_NIBBLES_PER_WORD",
+    "KV_WORDS_PER_GROUP",
     "KernelBenchRow",
     "SYMBOLIC_RESIDUAL_CONFIGS",
     "TRITON_AVAILABLE",
+    "apply_hadamard32",
     "attach_fused_symbolic_residual_hook",
     "check_numerical_parity",
+    "chunked_reference_k4v4_decode",
+    "count_kv_unpack_ops",
     "is_gpu_triton_available",
+    "kv_layer_bytes_k4v4",
+    "pack_uint32_k4v4",
+    "reference_k4v4_decode",
     "render_benchmark_markdown",
     "run_benchmark_suite",
+    "run_hadamard_kv_benchmark",
+    "uint32_hadamard_splitk_decode",
+    "unpack_uint32_k4v4",
 ]
