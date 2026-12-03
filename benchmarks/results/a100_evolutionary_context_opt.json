@@ -1,0 +1,129 @@
+{
+  "benchmark": "a100_evolutionary_context_opt",
+  "method": "Hardened zero-weight-training evolutionary orientation-context optimization with conformal early-exit evaluation",
+  "hardware": {
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "mutator_model": "Qwen3.8-27B",
+    "target_model": "Inkling-2-Mini (3-pass looped MoE)",
+    "transfer_model": "Qwen3.8-27B (dense 27B)"
+  },
+  "dev_optimization": {
+    "split": "leak_free_dev",
+    "n_items": 116,
+    "shards": 4,
+    "generations": 4,
+    "target_tokens": 2000,
+    "mutator_temperature": 0.7,
+    "mutator_max_tokens": 4400,
+    "mutator_reliability": {
+      "llm_calls": 13,
+      "llm_valid": 13,
+      "llm_fallbacks": 0,
+      "llm_truncated_rejected": 0,
+      "llm_clone_fallbacks": 0,
+      "llm_compress_retries": 2,
+      "token_cap_trims": 1
+    },
+    "conformal_early_exit": {
+      "nominal_alpha": 0.05,
+      "total_evaluated": 14,
+      "full_evaluations": 9,
+      "early_exits": 5,
+      "conformal_exits": 5,
+      "hard_gate_exits": 0,
+      "early_exit_rate_pct": 35.71,
+      "audited_exits": 1,
+      "audit_false_negatives": 0,
+      "empirical_audit_fnr": 0.0,
+      "speedup_x": 1.309,
+      "cost_saved_pct": 23.61
+    },
+    "frontier_progression": [
+      {"generation": 0, "family": "bare", "score": 57.629},
+      {"generation": 0, "family": "compact_baseline", "score": 73.836, "approx_tokens": 1831},
+      {"generation": 1, "family": "llm_exploit", "score": 80.388},
+      {"generation": 2, "family": "llm_exploit", "score": 83.966},
+      {"generation": 3, "family": "llm_exploit", "score": 84.741, "approx_tokens": 1889}
+    ],
+    "best_score": 84.741,
+    "delta_vs_compact_pts": 10.905,
+    "delta_vs_bare_pts": 27.112
+  },
+  "blind_held_out_evaluation": {
+    "one_shot_blind_test": true,
+    "candidate_approx_tokens": 1889,
+    "baseline_approx_tokens": 1831,
+    "suites": {
+      "structured_cli_tool_use_n": 81,
+      "infrastructure_knowledge_n": 35,
+      "total_items": 116
+    },
+    "models": [
+      {
+        "label": "Inkling-2-Mini",
+        "architecture": "3-pass looped MoE",
+        "baseline_combined": 87.69,
+        "candidate_combined": 90.97,
+        "delta_combined_pts": 3.28,
+        "truncated_total": 0,
+        "mean_latency_ms": 3392.5,
+        "structured_cli_tool_use": {
+          "baseline_passed": 68,
+          "candidate_passed": 71,
+          "total": 81,
+          "baseline_pass_rate": 0.8395,
+          "candidate_pass_rate": 0.8765,
+          "delta_pp": 3.70,
+          "mcnemar": {"cand_only": 3, "base_only": 0, "p": 0.25}
+        },
+        "infrastructure_knowledge": {
+          "baseline_passed": 32,
+          "candidate_passed": 33,
+          "total": 35,
+          "baseline_pass_rate": 0.9143,
+          "candidate_pass_rate": 0.9429,
+          "mean_fact_recall": 0.9714,
+          "delta_pp": 2.86,
+          "mcnemar": {"cand_only": 1, "base_only": 0, "p": 1.0}
+        },
+        "net_item_changes": {"wins": 4, "regressions": 0}
+      },
+      {
+        "label": "Qwen3.8-27B",
+        "architecture": "hybrid dense 27B",
+        "baseline_combined": 89.31,
+        "candidate_combined": 86.65,
+        "delta_combined_pts": -2.66,
+        "truncated_total": 4,
+        "mean_latency_ms": 3451.3,
+        "structured_cli_tool_use": {
+          "baseline_passed": 66,
+          "candidate_passed": 64,
+          "total": 81,
+          "baseline_pass_rate": 0.8148,
+          "candidate_pass_rate": 0.7901,
+          "delta_pp": -2.47,
+          "mcnemar": {"cand_only": 0, "base_only": 2, "p": 0.5}
+        },
+        "infrastructure_knowledge": {
+          "baseline_passed": 34,
+          "candidate_passed": 33,
+          "total": 35,
+          "baseline_pass_rate": 0.9714,
+          "candidate_pass_rate": 0.9429,
+          "mean_fact_recall": 0.9667,
+          "delta_pp": -2.85,
+          "mcnemar": {"cand_only": 0, "base_only": 1, "p": 1.0}
+        },
+        "net_item_changes": {"wins": 0, "regressions": 3}
+      }
+    ],
+    "cross_architecture_summary": {
+      "mean_combined_score": 88.81,
+      "mean_delta_combined_pts": 0.31,
+      "min_combined_score": 86.65,
+      "max_combined_score": 90.97,
+      "transfer_retention_ratio": 0.9525
+    }
+  }
+}

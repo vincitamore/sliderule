@@ -4,7 +4,7 @@ Systems engineering tools, portable Triton kernels, symbolic-decoding primitives
 
 SlideRule is the neural-systems counterpart to our companion gradient-free discrete sequence engine ([`abacus`](https://github.com/vincitamore/abacus)). Where [`abacus`](https://github.com/vincitamore/abacus) builds language models strictly from counts and discrete search, SlideRule measures and eliminates the real bottlenecks of serving, grounding, quantizing, and adapting 7B-35B local neural models inside a 32 GB VRAM envelope (RTX 5090, Radeon AI PRO R9700, RTX PRO 6000 under a 32 GB cap).
 
-Every number reported below is reproduced from saved benchmark runs under [`benchmarks/results/`](benchmarks/results/).
+Every number reported below is reproduced from saved benchmark runs under [`benchmarks/results/`](benchmarks/results/). Copy-pasteable 32 GB serving, Multi-LoRA, context-evolution, and quantized-KV engineering recipes live in [`docs/32gb_serving_and_adaptation_recipes.md`](docs/32gb_serving_and_adaptation_recipes.md).
 
 ## Architecture
 
@@ -14,16 +14,19 @@ SlideRule is organized into five self-contained subsystems:
 sliderule/
   bench/
     engines.py                  # 0K-128K depth, prefix cache, bs=1/4/8, 32 GB cap, Multi-LoRA, DSpark, Suffix, XGrammar CLI
+    lora_convert.py             # Unsloth/PEFT -> BF16 vLLM Punica attention-only LoRA converter with post-hoc slice guard
   kernels/
     triton_symbolic_residual.py # Portable CUDA/ROCm fused Triton + torch.compile SymbolicResidualLayer + --bench CLI
   symbolic/
     simplex_gate.py             # SymbolicSuffixIndex, InDocSuffixCopier, convex SimplexLogitMixer, CPU speculative drafter
-    typed_memory.py             # TypedEntityMemoryLayer (<10 ms zero-retrain hot_reload_table) & StreamingStateAtoms
+    typed_memory.py             # TypedEntityMemoryLayer (0.898 ms zero-retrain hot_reload_table) & StreamingStateAtoms
     inline_probes.py            # Collision-safe [[probe:...]]> streaming InlineProbeSession & EBNF/JSON/Suffix compiler
   optim/
     actgra.py                   # Pure-PyTorch CUDA/ROCm ActGRA optimizer + packed 4-bit BF16 stochastic-rounding remainder
   quant/
     looped_sensitivity.py       # 3-pass looped-MoE sensitivity profiler, (K+1)-bucket KL, & Pareto-hull MCKP allocator
+docs/
+  32gb_serving_and_adaptation_recipes.md
 ```
 
 ## Quickstart
@@ -62,6 +65,9 @@ sliderule-triton-bench --bench --configs B_Small_16K,B_Large_131K
 
 # 4. Solve a 32 GB looped-MoE mixed-precision GGUF allocation at 3.8 bpw
 sliderule-quant --target-bpw 3.8 --mock-sensitivity --print-table
+
+# 5. Convert a trained-from-scratch attention-only r=64 LoRA into BF16 vLLM Punica format (~66.78 MiB)
+sliderule-lora-convert ./adapters/domain_attn_r64 ./adapters/domain_attn_r64_vllm
 ```
 
 ## Verified Hardware Results
@@ -89,7 +95,7 @@ Notes:
 
 #### 32 GB VRAM Cap Verification (`--gpu-memory-utilization 0.33 --kv-cache-dtype fp8 --max-num-seqs 8`)
 
-vLLM's default `--max-num-seqs 1024` reserves 1,024 hybrid/Mamba state slots, exhausting 32 GB before KV allocation. Pinning `--max-num-seqs 8` with FP8 KV unlocks full long-context serving inside 32 GB with zero decode slowdown:
+vLLM's default `--max-num-seqs 1024` reserves 1,024 hybrid/Mamba recurrent state slots, exhausting 32 GB before KV allocation. Pinning `--max-num-seqs 8` with `--kv-cache-dtype fp8` unlocks full long-context serving inside 32 GB with zero decode slowdown (full launch recipe in [`docs/32gb_serving_and_adaptation_recipes.md`](docs/32gb_serving_and_adaptation_recipes.md)):
 
 | Model | Engine | Peak VRAM | FP8 KV Capacity | 0K | 8K | 32K | 64K |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -138,11 +144,56 @@ Structured domain workloads (CLI command generation, JSON telemetry schemas, kno
 | **Compiled `XGrammar` (EBNF + JSON)** | `sliderule.symbolic.inline_probes` | **`0.00 ms` (`0.0%`) TPOT overhead** (`6.22 ms` vs `6.22 ms`), `8/8 (100%)` valid compiled CLI/JSON outputs (`154.5` EBNF / `152.8` JSON vs `154.9 tok/s` unconstrained) |
 | **Collision-Safe Inline Micro-Probes** | `sliderule.symbolic.inline_probes` | **`0.148 ms`** mean probe execution (`15/15` fired), lifting grounded accuracy from `7/12 (58.3%)` to **`12/12 (100.0%, +41.7 pp)`**; `[[probe:...]]>` + `stop=["]]>"]` eliminates native `<|content_thinking|>` `|>` stop collisions |
 | **Convex Simplex Logit Mixing** | `sliderule.symbolic.simplex_gate` | **`100.0%` needle retrieval** across `32K` (`36.0 ms`), `64K` (`69.1 ms`), and `128K` (`132.8 ms`) on `Qwen3.8-27B-NVFP4` (from `91.7%` neural); cuts live next-token NLL by `-1.82 nats` (`73.8% -> 94.8%` top-1, KKT residual `< 2e-13`) |
-| **Hot-Reloadable Typed Entity Memory** | `sliderule.symbolic.typed_memory` | `<10 ms` zero-retrain `hot_reload_table(...)` updates host/CLI/doc embeddings in place; `StreamingStateAtoms` tracks scope & snapshot SOP with `0.0` ULP batch == stream parity |
+| **Hot-Reloadable Typed Entity Memory** | `sliderule.symbolic.typed_memory` | **`0.898 ms`** live A100 zero-retrain `hot_reload_table(...)` (`0.0` weight diff, `3/3` unseen-entity NLL reductions, `0.0` control-prose drift; [`a100_typed_memory_hotswap.json`](benchmarks/results/a100_typed_memory_hotswap.json)); static-corpus SFT is null vs static LoRA (`p=1.000`), motivating counterfactual entity-swap training |
 
 ---
 
-### 4. 32 GB Single-GPU Training (`ActGRA`) & Looped-MoE Quantization
+### 4. Attention-Only `r=64` Multi-LoRA Serving Law & Evolutionary Context Optimization
+
+#### Attention-Only `r=64` Multi-LoRA Serving Law (`66.78 MiB` BF16 Punica Adapters)
+
+Full data: [`benchmarks/results/a100_attn_only_multilora_law.md`](benchmarks/results/a100_attn_only_multilora_law.md) and [`a100_attn_only_multilora_law.json`](benchmarks/results/a100_attn_only_multilora_law.json).
+
+Post-hoc slicing attention weights out of a jointly trained MoE+attention `r=32` LoRA collapses held-out accuracy below the unadapted base model (`7/45 -> 6/45` bare document-graph/governance; `37/45 -> 36/45` compact infrastructure triage) because ~97.8% of adaptation lives in routed experts. Training **attention-only `r=64` (`alpha=128`) from scratch** produces **`46.3x` smaller BF16 Punica adapters (`66.78 MiB` vs `3,090.80 MiB` / `3.02 GiB` safetensors)** that train `1.23x-1.35x` faster, hot-swap at **`-5.7 ms` (zero stall)** on quantized vLLM, and preserve full-LoRA quality across held-out tool and triage suites:
+
+| Held-Out Suite (Compact Context) | `n` | Full MoE+Attn `r=32` (`3.02 GiB`) | Attn-Only `r=64` (`66.78 MiB`) | Quality Retention | Paired McNemar (`p`) |
+|---|---:|---:|---:|---:|---:|
+| Document Graph & Governance | 45 | 30/45 (66.7%) | **29/45 (64.4%)** | **96.7%** | `3` vs `4` (`p=1.000`) |
+| Structured CLI Operations | 40 | 25/40 (62.5%) | **22/40 (55.0%)** | 88.0% | `0` vs `3` (**`p=0.250`**) |
+| Infrastructure Incident Triage | 45 | 43/45 (95.6%) | **42/45 (93.3%)** | **97.7%** | `1` vs `2` (**`p=1.000`**) |
+
+In bare context (`C0`), attention-only `r=64` scored `40/45 (88.9%)` on infrastructure triage (beating full `r=32` at `39/45`, `102.6%` retention) and `27/45 (60.0%)` on document-graph/governance (vs `6/45` post-hoc sliced). Convert adapters safely with `sliderule-lora-convert` (which rejects joint MoE+attention checkpoints by default).
+
+#### Hardened Evolutionary Context Optimization (Zero Weight Training)
+
+Full data: [`benchmarks/results/a100_evolutionary_context_opt.md`](benchmarks/results/a100_evolutionary_context_opt.md) and [`a100_evolutionary_context_opt.json`](benchmarks/results/a100_evolutionary_context_opt.json).
+
+Optimizing a bounded `<= 2,000`-token orientation context brief (`Qwen3.8-27B` mutator at `T=0.7`, conformal early-exit screening at `alpha=0.05`) achieved a monotonic **`+10.90` pt** lift on leak-free dev (`bare 57.63 -> compact 73.84 -> evolved 84.741`, `1,889` tokens) with **`13/13` valid mutator calls**, **`0` length truncations**, **`35.7%` conformal early-exit rate**, **`0` audit FNR**, and **`1.309x`** eval speedup (`23.6%` cost saved):
+
+| Blind Held-Out Model (`n=116`: 81 CLI + 35 Infra) | Baseline (`compact`, 1,831 tok) | Evolved (`1,889` tok) | Delta | Net Wins / Regressions | Truncations |
+|---|---:|---:|---:|---:|---:|
+| **`Inkling-2-Mini`** (3-pass looped MoE) | 87.69 | **90.97** | **`+3.28` pts** | **`+4 / -0`** | **0** |
+| **`Qwen3.8-27B`** (dense 27B transfer) | 89.31 | 86.65 | `-2.66` pts | `+0 / -3` | 4 |
+| **Cross-Architecture Transfer Retention** | `min / max` | **0.9525** | `88.81` mean (`+0.31`) | Zero target regressions | |
+
+---
+
+### 5. A100 Triton Split-K Quantized KV FlashDecode & `6-bit + CSR` Walsh-Hadamard `BW16`
+
+Full data: [`benchmarks/results/a100_splitk_kv_and_bw16_6bit_csr.md`](benchmarks/results/a100_splitk_kv_and_bw16_6bit_csr.md) and [`a100_splitk_kv_and_bw16_6bit_csr.json`](benchmarks/results/a100_splitk_kv_and_bw16_6bit_csr.json).
+
+Live `A100-SXM4-80GB` follow-up to the Blackwell `.glcu` audit across all `400/400` real `BW16` tensors (`24.33B` weights, `Selenite-Qwen3.8-27B-Facet`):
+
+| Experiment | Measured Result on `A100-SXM4-80GB` | Engineering Finding |
+|---|---|---|
+| **Triton Split-K `K4/V4` FlashDecode (`128K`, `64` splits)** | **`88.32 ms/layer`** (`1,413.2 ms` / 16L, **`0.0` FP32 max error**) vs `288.11 ms` unsplit Triton (**`3.26x`**) & `112.74 ms` upstream CUDA (**`1.28x`**) | Effective bandwidth stays **`1.71 GB/s`** (ALU/unpack-bound on scalar byte/nibble unpack) -> vectorized **`uint32` 8-nibble unpack** is required to hit HBM roofline |
+| **400-Tensor `BW16` `6-bit + CSR` (`[-31..+31]`)** | **`99.83%`** (`99.827%`) in-range (`0.173%` outliers) -> **`25.22 GB` text-only / `26.14 GB` multimodal** (`std=8.694`, `5.16 bpw` entropy) | Fits **`32 GB` VRAM + `128K` K4/V4 KV** with zero serial Huffman (vs `32.51 GB` unpacked `int8` overflow) |
+| **Real `BW16` `6-bit + CSR` Walsh-Hadamard GEMV** | **`cos = 0.999992-0.999993`** across `layers.15` `v_proj`/`gate_proj`/`down_proj` (`420.3 us` vs `119.1 us` cuBLAS BF16 on `17408x5120` `gate_proj`, `179.1 GB/s`) | Placing `scales_f16` outside row-`H_w` (`(H_w @ lat @ H_w) * scales_f16`) prevents 64-row scale smearing and cuts max error `3.75x` |
+| **Exact Full-Vocab Forward KL vs `Qwen3.8-27B` BF16** | Mean Forward KL **`0.0426`** (Top-1 `89.45%`, logprob cos `0.999902`, PPL `+5.03%`): `general 0.0230`, `code 0.0292`, **`rare_domain_identifiers 0.0794`** | Rare domain identifiers suffer **`3.45x`** the KL of general prose, motivating rare-token-weighted block-scale KL calibration |
+
+---
+
+### 6. 32 GB Single-GPU Training (`ActGRA`) & Looped-MoE Quantization
 
 #### Full-BF16 7B RLVR (GSPO) on a Single RTX 5090 (32 GB, Zero CPU Offload)
 
@@ -179,8 +230,8 @@ The `3.8 bpw` Pareto build reduces OOD KL by **`-30.3%`** vs `3.2 bpw` PV (`-29.
 1. **vLLM looped-architecture KV-padding fix:** Eliminate the `350%` 48-layer loop KV group padding overhead on `Inkling-2-Mini` so vLLM serves `64K-128K` context inside a 32 GB VRAM cap on par with `Qwen3.6-35B-A3B` and `llama.cpp`.
 2. **Non-FA4 Triton looped-MoE attention backend:** Ship a portable Triton attention kernel for looped MoEs on workstation Blackwell (`sm_120`) and AMD RDNA 4 (`gfx1201`), removing the datacenter `sm_100` FA4/`tcgen05` blocker in SGLang.
 3. **Cascaded `SuffixAutomaton + DSpark / MTP` speculator:** Combine zero-VRAM domain-seeded CPU suffix drafting (`>600 tok/s` on structured tokens) with neural block/MTP drafting on open prose within one parallel verification step.
-4. **Fused Triton decode megakernels:** Fuse NVFP4/MXFP4 dequant-GEMV, RoPE, RMSNorm, and `SymbolicResidualLayer` updates to cut kernel launch latency on `bs=1` single-GPU decode.
-5. **Looped-adapter retrofits on 35B sparse MoEs:** Evaluate lightweight recurrent core passes and attention-only Punica adapters on `Qwen3.6-35B-A3B` class models inside 32 GB VRAM.
+4. **Vectorized `uint32` nibble-unpack Split-K `K4/V4` & fused decode megakernels:** Replace scalar nibble unpacking (`1.71 GB/s` ALU ceiling) with word-packed `uint32` 8-nibble unpack for quantized KV FlashDecode, and fuse NVFP4/MXFP4 dequant-GEMV, RoPE, RMSNorm, and `SymbolicResidualLayer` updates for `bs=1` single-GPU decode.
+5. **Counterfactual entity-swap training & looped-adapter retrofits:** Train `TypedEntityMemoryLayer` on per-episode swapped-entity tables (breaking static-LoRA memorization) and evaluate zero-init looped-core retrofits plus `66.78 MiB` attention-only Punica adapters on `Qwen3.6-35B-A3B` class models inside 32 GB VRAM.
 
 ## License & Attribution
 

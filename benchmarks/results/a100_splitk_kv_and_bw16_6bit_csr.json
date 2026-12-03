@@ -1,0 +1,238 @@
+{
+  "benchmark": "a100_splitk_kv_and_bw16_6bit_csr",
+  "target_model": "Tsotchke-Corporation/Selenite-Qwen3.8-27B-Facet",
+  "reference_model": "Qwen/Qwen3.8-27B (BF16)",
+  "hardware": {
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "torch_version": "2.15.0+cu132"
+  },
+  "bw16_full_400_tensor_inspection": {
+    "n_tensors_total": 1184,
+    "n_bw16_tensors": 400,
+    "sha256_verified_count": 400,
+    "bw16_total_params": 24326963200,
+    "on_disk_bw16_gb": 16.932,
+    "raw_lang_dense_gb": 5.1381,
+    "raw_vision_dense_gb": 0.9215,
+    "z_code_stats": {
+      "min": -96,
+      "max": 106,
+      "unique_symbols": 189,
+      "mean": -0.24998,
+      "std": 8.69438,
+      "shannon_entropy_bpw": 5.1588
+    },
+    "vram_projections": {
+      "4bit_csr": {
+        "range": [-7, 7],
+        "in_range_pct": 63.7183,
+        "outlier_pct": 36.2817,
+        "bw16_vram_gb": 40.3527,
+        "text_only_vram_gb": 45.4908,
+        "full_multimodal_vram_gb": 46.4122,
+        "fits_32gb_with_128k_kv": false
+      },
+      "5bit_csr": {
+        "range": [-15, 15],
+        "in_range_pct": 92.4884,
+        "outlier_pct": 7.5117,
+        "bw16_vram_gb": 22.3969,
+        "text_only_vram_gb": 27.5350,
+        "full_multimodal_vram_gb": 28.4564,
+        "fits_32gb_with_128k_kv": true
+      },
+      "6bit_csr": {
+        "range": [-31, 31],
+        "in_range_pct": 99.8274,
+        "outlier_pct": 0.1726,
+        "bw16_vram_gb": 20.0816,
+        "text_only_vram_gb": 25.2197,
+        "full_multimodal_vram_gb": 26.1412,
+        "fits_32gb_with_128k_kv": true
+      },
+      "7bit_csr": {
+        "range": [-63, 63],
+        "in_range_pct": 99.9999,
+        "outlier_pct": 0.0001,
+        "bw16_vram_gb": 22.9966,
+        "text_only_vram_gb": 28.1347,
+        "full_multimodal_vram_gb": 29.0562,
+        "fits_32gb_with_128k_kv": true
+      },
+      "int8_upstream_unpacked": {
+        "range": [-128, 127],
+        "in_range_pct": 100.0,
+        "outlier_pct": 0.0,
+        "bw16_vram_gb": 27.3678,
+        "text_only_vram_gb": 32.5059,
+        "full_multimodal_vram_gb": 33.4274,
+        "fits_32gb_with_128k_kv": false
+      }
+    }
+  },
+  "triton_splitk_quantized_kv_flashdecode": {
+    "geometry": {"n_q_heads": 24, "n_kv_heads": 4, "head_dim": 256, "n_full_attn_layers": 16, "mode": "K4/V4"},
+    "bandwidth_diagnosis": "Triton Split-K improves SM occupancy 3.26x over unsplit Triton and 1.28x over single-group CUDA (<<<24, 256>>>) at 128K with 0.0 FP32 max error, but scalar byte/nibble unpacking leaves both implementations ALU-bound at ~1.71 GB/s (<0.1% of A100 HBM bandwidth), motivating vectorized uint32 8-nibble unpacking.",
+    "rows": [
+      {
+        "seq_len": 8192,
+        "kv_bytes_1layer_mb": 9.012,
+        "auto_splits": 16,
+        "triton_splitk_1l_ms": 5.4394,
+        "triton_splitk_16l_ms": 87.031,
+        "triton_splitk_bw_gb_s": 1.74,
+        "triton_splitk_max_abs_err": 0.0,
+        "triton_unsplit_1l_ms": 17.6361,
+        "speedup_vs_unsplit_x": 3.24,
+        "upstream_cuda_1l_ms": 4.2248,
+        "upstream_cuda_16l_ms": 67.597,
+        "speedup_vs_upstream_cuda_x": 0.78
+      },
+      {
+        "seq_len": 32768,
+        "kv_bytes_1layer_mb": 36.012,
+        "auto_splits": 64,
+        "triton_splitk_1l_ms": 22.1342,
+        "triton_splitk_16l_ms": 354.148,
+        "triton_splitk_bw_gb_s": 1.71,
+        "triton_splitk_max_abs_err": 0.0,
+        "triton_unsplit_1l_ms": 71.9289,
+        "speedup_vs_unsplit_x": 3.25,
+        "upstream_cuda_1l_ms": 27.6432,
+        "upstream_cuda_16l_ms": 442.290,
+        "speedup_vs_upstream_cuda_x": 1.25
+      },
+      {
+        "seq_len": 65536,
+        "kv_bytes_1layer_mb": 72.012,
+        "auto_splits": 64,
+        "triton_splitk_1l_ms": 44.1905,
+        "triton_splitk_16l_ms": 707.049,
+        "triton_splitk_bw_gb_s": 1.71,
+        "triton_splitk_max_abs_err": 4e-06,
+        "triton_unsplit_1l_ms": 144.0151,
+        "speedup_vs_unsplit_x": 3.26,
+        "upstream_cuda_1l_ms": 57.3353,
+        "upstream_cuda_16l_ms": 917.364,
+        "speedup_vs_upstream_cuda_x": 1.30
+      },
+      {
+        "seq_len": 131072,
+        "kv_bytes_1layer_mb": 144.012,
+        "auto_splits": 64,
+        "triton_splitk_1l_ms": 88.3246,
+        "triton_splitk_16l_ms": 1413.194,
+        "triton_splitk_bw_gb_s": 1.71,
+        "triton_splitk_max_abs_err": 0.0,
+        "triton_unsplit_1l_ms": 288.1114,
+        "speedup_vs_unsplit_x": 3.26,
+        "upstream_cuda_1l_ms": 112.7410,
+        "upstream_cuda_16l_ms": 1803.856,
+        "speedup_vs_upstream_cuda_x": 1.28
+      }
+    ]
+  },
+  "bw16_6bit_csr_walsh_hadamard_gemv": {
+    "reconstruction_formula": "(H_w @ lat @ H_w) * scales_f16 * s_out * s_in / gsr_diag",
+    "scale_placement_finding": "Applying scales_f16 outside the row Walsh-Hadamard transform (H_w @ lat @ H_w) * scales_f16 avoids cross-row scale smearing across 64-row blocks, improving real v_proj cosine vs BF16 from 0.9975 to 0.9990 (3.75x lower max error).",
+    "tensors": [
+      {
+        "tensor": "model.language_model.layers.15.self_attn.v_proj.weight",
+        "shape": [1024, 5120],
+        "z_std": 13.8346,
+        "bf16_mb": 10.0,
+        "cublas_bf16_gemv_us": 18.17,
+        "cublas_bf16_bw_gb_s": 577.08,
+        "6bit_csr_outlier_count": 122881,
+        "6bit_csr_outlier_pct": 2.3438,
+        "6bit_csr_compact_mb": 4.457,
+        "6bit_csr_actual_mb": 5.160,
+        "6bit_csr_gemv_us": 42.11,
+        "6bit_csr_e2e_with_walsh_us": 210.92,
+        "6bit_csr_eff_bw_gb_s": 128.50,
+        "6bit_csr_cosine_vs_bf16": 0.999993,
+        "6bit_csr_max_abs_err": 0.015625
+      },
+      {
+        "tensor": "model.language_model.layers.15.mlp.gate_proj.weight",
+        "shape": [17408, 5120],
+        "z_std": 5.9903,
+        "bf16_mb": 170.0,
+        "cublas_bf16_gemv_us": 119.12,
+        "cublas_bf16_bw_gb_s": 1496.50,
+        "6bit_csr_outlier_count": 12,
+        "6bit_csr_outlier_pct": 0.0,
+        "6bit_csr_compact_mb": 69.793,
+        "6bit_csr_actual_mb": 71.785,
+        "6bit_csr_gemv_us": 420.28,
+        "6bit_csr_e2e_with_walsh_us": 462.20,
+        "6bit_csr_eff_bw_gb_s": 179.10,
+        "6bit_csr_cosine_vs_bf16": 0.999992,
+        "6bit_csr_max_abs_err": 0.015625
+      },
+      {
+        "tensor": "model.language_model.layers.15.mlp.down_proj.weight",
+        "shape": [5120, 17408],
+        "z_std": 7.9103,
+        "bf16_mb": 170.0,
+        "cublas_bf16_gemv_us": 112.40,
+        "cublas_bf16_bw_gb_s": 1585.90,
+        "6bit_csr_outlier_count": 7197,
+        "6bit_csr_outlier_pct": 0.0081,
+        "6bit_csr_compact_mb": 69.767,
+        "6bit_csr_actual_mb": 71.793,
+        "6bit_csr_gemv_us": 431.85,
+        "6bit_csr_e2e_with_walsh_us": 474.71,
+        "6bit_csr_eff_bw_gb_s": 174.32,
+        "6bit_csr_cosine_vs_bf16": 0.999993,
+        "6bit_csr_max_abs_err": 0.0625
+      }
+    ]
+  },
+  "exact_full_vocab_forward_kl_vs_bf16": {
+    "n_prompts": 32,
+    "total_tokens": 1348,
+    "kl_distributions_evaluated": 512,
+    "vocab_size": 248320,
+    "overall": {
+      "mean_forward_kl": 0.042567,
+      "median_forward_kl": 0.021425,
+      "p95_forward_kl": 0.142196,
+      "max_forward_kl": 1.015395,
+      "reverse_kl_mean": 0.042944,
+      "top1_agreement": 0.8945,
+      "top5_overlap": 0.8922,
+      "logprob_cosine_sim": 0.999902,
+      "base_ppl": 15.474,
+      "cand_ppl": 16.2516,
+      "rel_ppl_pct": 5.025
+    },
+    "by_category": {
+      "general": {
+        "n_distributions": 192,
+        "mean_forward_kl": 0.023003,
+        "median_forward_kl": 0.010278,
+        "top1_agreement": 0.9271,
+        "base_ppl": 5.5799,
+        "cand_ppl": 5.7552
+      },
+      "code": {
+        "n_distributions": 160,
+        "mean_forward_kl": 0.029204,
+        "median_forward_kl": 0.018500,
+        "top1_agreement": 0.9000,
+        "base_ppl": 13.5230,
+        "cand_ppl": 14.2745
+      },
+      "rare_domain_identifiers": {
+        "n_distributions": 160,
+        "mean_forward_kl": 0.079408,
+        "median_forward_kl": 0.045696,
+        "top1_agreement": 0.8500,
+        "base_ppl": 43.4385,
+        "cand_ppl": 46.2258,
+        "ratio_vs_general_kl_x": 3.45
+      }
+    }
+  }
+}

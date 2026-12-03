@@ -56,6 +56,7 @@ Repository = "https://github.com/vincitamore/sliderule"
 
 [project.scripts]
 sliderule-bench = "sliderule.bench.engines:main"
+sliderule-lora-convert = "sliderule.bench.lora_convert:main"
 sliderule-triton-bench = "sliderule.kernels.triton_symbolic_residual:main"
 sliderule-quant = "sliderule.quant.looped_sensitivity:main"
 

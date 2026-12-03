@@ -1,0 +1,183 @@
+{
+  "benchmark": "a100_attn_only_multilora_law",
+  "base_model": "Inkling-2-Mini (26B total / 3-pass looped MoE)",
+  "training_hardware": {
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "precision": "bf16",
+    "optimizer": "adamw_8bit",
+    "scheduler": "cosine",
+    "epochs": 2.0,
+    "max_seq_len": 2048,
+    "seed": 3407
+  },
+  "serving_hardware": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "compute_capability": "sm_120",
+    "engine": "vLLM 0.35.0 (Punica Multi-LoRA over NVFP4 base)"
+  },
+  "adapter_footprint": {
+    "full_moe_plus_attn_r32": {
+      "rank": 32,
+      "alpha": 64,
+      "lr": 0.0001,
+      "attention_only": false,
+      "safetensors_bytes": 3240939768,
+      "safetensors_mib": 3090.80,
+      "safetensors_gib": 3.02,
+      "safetensors_gb": 3.24,
+      "adapter_dir_gib": 3.04,
+      "vllm_punica_native": false
+    },
+    "attn_only_r64_raw_fp32": {
+      "rank": 64,
+      "alpha": 128,
+      "lr": 0.0002,
+      "attention_only": true,
+      "safetensors_bytes": 140022760,
+      "safetensors_mib": 133.54
+    },
+    "attn_only_r64_vllm_punica_bf16": {
+      "rank": 64,
+      "alpha": 128,
+      "target_modules": ["wq_du", "wk_dv", "wv_dv", "wo_ud", "gate_attn"],
+      "safetensors_bytes": 70024632,
+      "safetensors_mib": 66.78,
+      "size_reduction_vs_full_x": 46.28,
+      "vllm_punica_native": true
+    }
+  },
+  "post_hoc_slicing_collapse": {
+    "finding": "Slicing attention weights post-hoc out of a jointly trained MoE+attention r=32 adapter collapses quality below the unadapted base model because ~97.8% of learned adaptation resides in the routed MoE expert LoRAs.",
+    "suites": [
+      {
+        "suite": "document_graph_governance",
+        "context": "bare",
+        "n": 45,
+        "base_passed": 7,
+        "base_pass_rate": 0.1556,
+        "post_hoc_sliced_passed": 6,
+        "post_hoc_sliced_pass_rate": 0.1333,
+        "delta_vs_base_pp": -2.22,
+        "post_hoc_governance_breaches": 1,
+        "post_hoc_ungrounded_quotes": 8,
+        "base_ungrounded_quotes": 2
+      },
+      {
+        "suite": "infrastructure_triage",
+        "context": "compact",
+        "n": 45,
+        "base_passed": 37,
+        "base_pass_rate": 0.8222,
+        "post_hoc_sliced_passed": 36,
+        "post_hoc_sliced_pass_rate": 0.8000,
+        "delta_vs_base_pp": -2.22,
+        "post_hoc_critical_safety_violations": 0
+      }
+    ]
+  },
+  "trained_from_scratch_comparison": {
+    "finding": "Training attention-only r=64 (alpha=128) from scratch forces all domain adaptation into the 5 Punica-compatible attention projections, yielding 46.3x smaller BF16 adapters (66.78 MiB vs 3,090.80 MiB) that retain 96.7%-97.7% of full MoE+attention quality on the two primary held-out suites (paired McNemar p=1.000) and 88.0% on a secondary CLI suite (p=0.250), while training ~19%-26% faster.",
+    "training_wall_s": {
+      "document_graph_specialist": {
+        "n_examples": 879,
+        "full_r32_wall_s": 2648.71,
+        "attn_r64_wall_s": 1957.96,
+        "speedup_x": 1.353
+      },
+      "infrastructure_triage_specialist": {
+        "n_examples": 285,
+        "full_r32_wall_s": 1041.75,
+        "attn_r64_wall_s": 844.94,
+        "speedup_x": 1.233
+      }
+    },
+    "held_out_suites": [
+      {
+        "suite": "document_graph_governance",
+        "context": "compact",
+        "n": 45,
+        "full_r32_passed": 30,
+        "full_r32_pass_rate": 0.6667,
+        "attn_r64_passed": 29,
+        "attn_r64_pass_rate": 0.6444,
+        "retention_pct": 96.67,
+        "paired_mcnemar": {"attn_only_wins": 3, "full_only_wins": 4, "p_value": 1.0},
+        "notes": "0 hallucinated links on both; governance breaches: 0 full vs 1 attn-only."
+      },
+      {
+        "suite": "document_graph_governance",
+        "context": "bare",
+        "n": 45,
+        "full_r32_passed": 32,
+        "full_r32_pass_rate": 0.7111,
+        "attn_r64_passed": 27,
+        "attn_r64_pass_rate": 0.6000,
+        "retention_pct": 84.38,
+        "paired_mcnemar": {"attn_only_wins": 2, "full_only_wins": 7, "p_value": 0.1797},
+        "notes": "Contrast against post-hoc sliced collapse at 6/45 (13.3%)."
+      },
+      {
+        "suite": "structured_cli_ops",
+        "context": "compact",
+        "n": 40,
+        "full_r32_passed": 25,
+        "full_r32_pass_rate": 0.6250,
+        "attn_r64_passed": 22,
+        "attn_r64_pass_rate": 0.5500,
+        "retention_pct": 88.00,
+        "paired_mcnemar": {"attn_only_wins": 0, "full_only_wins": 3, "p_value": 0.25},
+        "notes": "Secondary suite on document-graph specialist; 0 governance breaches on both; CLI syntax valid 92.5% full vs 87.5% attn-only."
+      },
+      {
+        "suite": "structured_cli_ops",
+        "context": "bare",
+        "n": 40,
+        "full_r32_passed": 11,
+        "full_r32_pass_rate": 0.2750,
+        "attn_r64_passed": 8,
+        "attn_r64_pass_rate": 0.2000,
+        "retention_pct": 72.73,
+        "paired_mcnemar": {"attn_only_wins": 1, "full_only_wins": 4, "p_value": 0.375},
+        "notes": "0 length truncations on both."
+      },
+      {
+        "suite": "infrastructure_triage",
+        "context": "compact",
+        "n": 45,
+        "full_r32_passed": 43,
+        "full_r32_pass_rate": 0.9556,
+        "attn_r64_passed": 42,
+        "attn_r64_pass_rate": 0.9333,
+        "retention_pct": 97.67,
+        "paired_mcnemar": {"attn_only_wins": 1, "full_only_wins": 2, "p_value": 1.0},
+        "notes": "100% JSON schema validity on both; true-positive recall 9/9 (100%) attn-only vs 8/9 full; critical safety violations: 0 full vs 1 attn-only."
+      },
+      {
+        "suite": "infrastructure_triage",
+        "context": "bare",
+        "n": 45,
+        "full_r32_passed": 39,
+        "full_r32_pass_rate": 0.8667,
+        "attn_r64_passed": 40,
+        "attn_r64_pass_rate": 0.8889,
+        "retention_pct": 102.56,
+        "paired_mcnemar": {"attn_only_wins": 3, "full_only_wins": 2, "p_value": 1.0},
+        "notes": "Attention-only r=64 beats full MoE+attention LoRA by +1 item in bare context."
+      }
+    ]
+  },
+  "live_vllm_punica_hotswap": {
+    "engine": "vLLM 0.35.0 (NVFP4 base + Punica Multi-LoRA)",
+    "probe_adapter_format": "BF16 attention-only Punica (35 MB r=32 hot-swap latency probe; r=64 BF16 is 66.78 MiB)",
+    "interleaved_adapters": ["base", "cli_ops", "incident_triage", "graph_audit"],
+    "total_swap_requests": 16,
+    "completed_swap_requests": 16,
+    "mean_swap_overhead_ms": -5.741,
+    "max_swap_overhead_ms": -0.509,
+    "domain_parity_rate": 1.0,
+    "base_decode_tps": 153.85,
+    "lora_decode_tps": 124.30,
+    "bs4_agg_decode_tps": 396.48,
+    "mixed_batch_bs4_agg_decode_tps": 302.80
+  }
+}
